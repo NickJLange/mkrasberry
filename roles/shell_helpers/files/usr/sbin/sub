@@ -1,24 +1,21 @@
 #!/usr/bin/env bash
-# sub <user> [bash_args...]
+# sub <user>
 #
-# Open a bash shell (or run bash with the given arguments) as another user,
-# starting in that user's home directory.
-#   sub appuser              interactive shell as appuser
-#   sub appuser -l           login shell
-#   sub appuser -c 'whoami'  run one command
+# Open an interactive bash shell as another user, starting in that user's home
+# directory. It takes only the username and passes nothing else to bash, so it
+# cannot be used to run commands (-c) or change how the shell starts.
 #
 # -H points HOME at the target user's home so .bashrc and .bash_history resolve
 # there, "--" keeps sudo and id from parsing a username such as "-x" as a flag,
 # and exec passes signals and the exit code straight through.
 set -euo pipefail
 
-if [[ $# -lt 1 ]]; then
-    echo "Usage: sub <user> [bash_args...]" >&2
+if [[ $# -ne 1 ]]; then
+    echo "Usage: sub <user>" >&2
     exit 2
 fi
 
 target_user="$1"
-shift
 
 if [[ "$target_user" == -* ]] || ! id -- "$target_user" >/dev/null 2>&1; then
     echo "sub: invalid user: $target_user" >&2
@@ -32,5 +29,4 @@ fi
 # it. sudo -D would also work but needs runcwd granted in sudoers.
 cd /
 exec sudo -H -u "$target_user" -- /bin/bash -c \
-    'cd -- "$HOME" || echo "sub: staying in /" >&2; exec /bin/bash "$@"' \
-    sub "$@"
+    'cd -- "$HOME" || echo "sub: staying in /" >&2; exec /bin/bash' sub
