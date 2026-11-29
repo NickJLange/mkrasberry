@@ -1,0 +1,22 @@
+---
+
+# 0755 so any user can run them; they only act through sudo, which still
+# checks sudoers for the caller.
+- name: Install sub and userctl helpers in /usr/sbin
+  ansible.builtin.copy:
+    src: "usr/sbin/{{ item }}"
+    dest: "/usr/sbin/{{ item }}"
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - sub
+    - userctl
+
+- name: Install sub and userctl aliases and completion
+  ansible.builtin.copy:
+    src: etc/profile.d/userctl.sh
+    dest: /etc/profile.d/userctl.sh
+    owner: root
+    group: root
+    mode: "0644"

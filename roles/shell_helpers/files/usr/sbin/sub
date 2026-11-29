@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# sub <user> [bash_args...]
+#
+# Open a bash shell (or run bash with the given arguments) as another user.
+#   sub appuser              interactive shell as appuser
+#   sub appuser -l           login shell
+#   sub appuser -c 'whoami'  run one command
+#
+# -H points HOME at the target user's home so .bashrc and .bash_history resolve
+# there, "--" keeps sudo and id from parsing a username such as "-x" as a flag,
+# and exec passes signals and the exit code straight through.
+set -euo pipefail
+
+if [[ $# -lt 1 ]]; then
+    echo "Usage: sub <user> [bash_args...]" >&2
+    exit 2
+fi
+
+target_user="$1"
+shift
+
+if [[ "$target_user" == -* ]] || ! id -- "$target_user" >/dev/null 2>&1; then
+    echo "sub: invalid user: $target_user" >&2
+    exit 1
+fi
+
+exec sudo -H -u "$target_user" -- /bin/bash "$@"
