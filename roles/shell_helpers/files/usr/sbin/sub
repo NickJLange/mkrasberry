@@ -3,7 +3,8 @@
 #
 # Open an interactive bash shell as another user, starting in that user's home
 # directory. It takes only the username and passes nothing else to bash, so it
-# cannot be used to run commands (-c) or change how the shell starts.
+# cannot be used to run commands (-c, or piped in) or change how the shell
+# starts.
 #
 # -H points HOME at the target user's home so .bashrc and .bash_history resolve
 # there, "--" keeps sudo and id from parsing a username such as "-x" as a flag,
@@ -13,6 +14,13 @@ set -euo pipefail
 if [[ $# -ne 1 ]]; then
     echo "Usage: sub <user>" >&2
     exit 2
+fi
+
+# Interactive use only: refuse piped or redirected input, which bash would
+# otherwise run as commands, such as: echo whoami | sub appuser
+if [[ ! -t 0 ]]; then
+    echo "sub: stdin is not a terminal" >&2
+    exit 1
 fi
 
 target_user="$1"
