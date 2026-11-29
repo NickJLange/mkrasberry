@@ -27,10 +27,16 @@ runtime_dir="/run/user/${uid}"
 bus_path="${runtime_dir}/bus"
 
 # /run/user/<uid> is mode 0700 and owned by the target user, so only they (or
-# root) can see the socket; check it as them rather than as the caller.
-if ! sudo -u "$target_user" -- test -S "$bus_path"; then
+# root) can see the socket; check it as them rather than as the caller. A
+# missing socket exits 3, which sudo never uses for its own failures (denied,
+# wrong password), so those keep sudo's message instead of blaming the bus.
+bus_status=0
+sudo -u "$target_user" -- /bin/sh -c '[ -S "$1" ] || exit 3' userctl "$bus_path" || bus_status=$?
+if [[ $bus_status -eq 3 ]]; then
     echo "userctl: user bus not found at $bus_path (is lingering enabled? try: sudo loginctl enable-linger $target_user)" >&2
     exit 1
+elif [[ $bus_status -ne 0 ]]; then
+    exit "$bus_status"
 fi
 
 exec sudo -H -u "$target_user" -- env \

@@ -14,5 +14,11 @@ galaxy_info:
   - name: Debian
     versions:
     - all
-  categories:
+  - name: RedHat
+    versions:
+    - all
+  - name: CentOS
+    versions:
+    - all
+  galaxy_tags:
   - system
